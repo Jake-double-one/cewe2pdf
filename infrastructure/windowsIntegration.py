@@ -245,19 +245,39 @@ def _setRegistryDefault(key, value: str) -> None:
     winreg.SetValueEx(key, '', 0, winreg.REG_SZ, value)
 
 
-def _installExplorerVerb(executablePath: Path, extension: str) -> None:
+def _installExplorerVerb(executablePath: Path, extension: str,
+                         explorerCommandOptions: str, menuText: str) -> None:
     import winreg  # pylint: disable=import-outside-toplevel
 
     verbKeyName = fr'Software\Classes\SystemFileAssociations\{extension}\shell\{APPLICATION_NAME}'
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, verbKeyName) as verbKey:
-        winreg.SetValueEx(verbKey, 'MUIVerb', 0, winreg.REG_SZ, EXPLORER_MENU_TEXT)
+        winreg.SetValueEx(verbKey, 'MUIVerb', 0, winreg.REG_SZ, menuText)
         winreg.SetValueEx(verbKey, 'Icon', 0, winreg.REG_SZ, f'{executablePath},0')
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, verbKeyName + r'\command') as commandKey:
-        _setRegistryDefault(commandKey, f'"{executablePath}" --automatic "%1"')
+        _setRegistryDefault(
+            commandKey, explorerCommand(executablePath, explorerCommandOptions))
 
 
-def installWindowsIntegration(sourceExecutable: str | Path | None = None) -> Path:
-    """Copy the frozen executable locally and install per-user Explorer menus."""
+def explorerCommand(executablePath: str | Path, explorerCommandOptions: str) -> str:
+    """Return the command line which Explorer runs for a right-clicked album.
+
+    Explorer replaces ``%1`` with the album path.  The options are whatever
+    the installed executable needs in front of that path: ``--automatic`` for
+    the console program, nothing for the desktop window.
+    """
+    options = f' {explorerCommandOptions}' if explorerCommandOptions else ''
+    return f'"{executablePath}"{options} "%1"'
+
+
+def installWindowsIntegration(sourceExecutable: str | Path | None = None,
+                              explorerCommandOptions: str = '--automatic',
+                              menuText: str = EXPLORER_MENU_TEXT) -> Path:
+    """Copy the frozen executable locally and install per-user Explorer menus.
+
+    The defaults install the console program's established right-click
+    conversion.  The desktop window passes its own command options and menu
+    text.  Both use the same menu entry, so the most recent installation wins.
+    """
     if not isWindowsFrozenExecutable():
         raise RuntimeError('Windows integration is available only from the frozen Windows executable.')
 
@@ -271,7 +291,7 @@ def installWindowsIntegration(sourceExecutable: str | Path | None = None) -> Pat
 
     import winreg  # pylint: disable=import-outside-toplevel
     for extension in FILE_EXTENSIONS:
-        _installExplorerVerb(installedExecutable, extension)
+        _installExplorerVerb(installedExecutable, extension, explorerCommandOptions, menuText)
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, INSTALL_REGISTRY_KEY) as installationKey:
         winreg.SetValueEx(installationKey, 'InstallPath', 0, winreg.REG_SZ, str(installedExecutable))
     _notifyExplorerOfAssociationChange()

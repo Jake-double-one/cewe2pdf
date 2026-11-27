@@ -17,6 +17,7 @@ import pymupdf
 
 from indexing.albumindex import AlbumIndex
 from ceweInfo import ProductInfo, CeweInfo, PdfProductStyle
+from conversionObserver import ConversionSummary
 from conversionSetup import prepareConversion
 from conversionState import ConversionState
 from infrastructure.extraLoggers import (
@@ -40,7 +41,8 @@ class AlbumConversionSession:
 
     def __init__(self, albumName, keepDoublePages, pageNumbers, mcfxTmpDir,
                  appDataDir, outputFileName, mcfToReportlab, imageQuality,
-                 pilAntialias, automaticWindows=False):
+                 pilAntialias, automaticWindows=False, resolutionOverride=None,
+                 observer=None):
         self.album_name = albumName
         self.keep_double_pages = keepDoublePages
         self.page_numbers = PageSelection.from_value(pageNumbers)
@@ -51,6 +53,11 @@ class AlbumConversionSession:
         self.image_quality = imageQuality
         self.pil_antialias = pilAntialias
         self.automatic_windows = automaticWindows
+        # An explicit caller choice of output DPI for images and backgrounds.
+        # None keeps the configured pdfImageResolution/pdfBackgroundResolution.
+        self.resolution_override = resolutionOverride
+        # Optional ConversionObserver; see conversionObserver.py.
+        self.observer = observer
         self.automatic_log_file_name = None
         self.automatic_log_handler = None
         self.automatic_loggers = []
@@ -85,7 +92,27 @@ class AlbumConversionSession:
             cleanUpTemporaryFiles(self.state.temporary_files, unpackedFolder)
         finally:
             self._closeAutomaticLog()
+        if self.observer is not None:
+            # Report last: the log file is then complete and closed, so the
+            # observer can safely offer it to the user.
+            self.observer.conversionFinished(self._createSummary())
         return False
+
+    def _createSummary(self):
+        """Describe this conversion for an observer such as the desktop window."""
+        messageCounters = self.state.message_counters
+        errorCount = 0
+        if messageCounters is not None:
+            errorCount = (messageCounters.countOutsideConfiguration('ERROR')
+                          + messageCounters.countOutsideConfiguration('CRITICAL'))
+        return ConversionSummary(
+            output_file_name=self.output_file_name,
+            log_file_name=self.automatic_log_file_name,
+            cewe_folder_found=(
+                self.setup.cewe_folder is not None if self.setup is not None else None),
+            missing_background_count=len(self.state.background_not_found_paths),
+            font_substitutions=tuple(sorted(self.state.noted_font_substitutions)),
+            error_count=errorCount)
 
     def _startAutomaticLog(self):
         """Write Explorer-run diagnostics beside the album, if possible."""
@@ -150,9 +177,17 @@ class AlbumConversionSession:
         if not self._validatePageSelection(productStyle, pageCount):
             return False
         imageFolder = self.setup.fotobook.get('imagedir')
+        imageResolution = self.setup.image_resolution
+        backgroundResolution = self.setup.background_resolution
+        if self.resolution_override is not None:
+            imageResolution = self.resolution_override
+            backgroundResolution = self.resolution_override
+            mustsee.info(
+                f'The caller overrides the configured resolutions: using {imageResolution} '
+                'for images and backgrounds')
         renderContext = RenderContext(
-            self.mcf_to_reportlab, self.setup.image_resolution, self.image_quality,
-            self.setup.background_resolution, self.pil_antialias,
+            self.mcf_to_reportlab, imageResolution, self.image_quality,
+            backgroundResolution, self.pil_antialias,
             self.setup.default_config_section, self.setup.clipart_files,
             self.setup.clipart_paths, self.setup.passepartout_folders,
             self.setup.line_scales, self.setup.geo_links_enabled,
@@ -177,7 +212,9 @@ class AlbumConversionSession:
             self.setup.fotobook, self.setup.mcf_base_folder, imageFolder,
             productStyle, pdf, pageCount, self.page_numbers,
             self.setup.available_fonts, self.setup.background_locations, self.state,
-            renderContext, pageNumberingInfo, processElementsForAlbum)
+            renderContext, pageNumberingInfo, processElementsForAlbum,
+            progressCallback=(
+                self.observer.pageProgress if self.observer is not None else None))
 
         try:
             pdf.save()

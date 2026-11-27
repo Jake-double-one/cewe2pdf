@@ -42,6 +42,14 @@ flowchart TD
 
 `AlbumConversionSession` is the lifetime boundary. It prepares the album, creates and saves the ReportLab canvas, owns temporary files and diagnostic counters, and cleans those resources up even when rendering fails. Do not add conversion-time mutable globals: one Python process may convert several albums.
 
+A caller with a user interface can pass a `ConversionObserver`
+([conversionObserver.py](../conversionObserver.py)) to `convertMcf`. The session reports
+page progress to it and, when it ends, a `ConversionSummary` of facts it already holds:
+whether CEWE resources were found, missing backgrounds, font substitutions and the number
+of logged album errors. The observer only receives information; do not use it to steer
+rendering. `convertMcf`'s `resolutionOverride` is the corresponding explicit caller
+choice of output DPI, taking precedence over the INI resolutions.
+
 MCFX extraction is shared by conversion and the standalone
 [mcfxextract utility](../utilities/mcfxextract/README.md).
 `infrastructure.mcfx_archive.extract_mcfx` opens SQLite read-only, validates member
@@ -96,6 +104,7 @@ The top level retains the conversion spine and cross-cutting modules. Specialist
 | `clipart/` | Clip-art catalogue lookup, area rendering, and CEWE `.clp` parsing. |
 | `fonts/` | Font discovery and registration, OTF handling, line-scale rules, Unicode character-support checks, missing-character handling, and optional alternative-font suggestions. |
 | `indexing/` | The optional cewe2pdf-only album index. |
+| `gui/`, `cewe2pdfGui.py` | The desktop window for non-technical users. `guiTexts.py` holds all German and English wording, `conversionRunner.py` the pre-checks and plain-language result (no tkinter, so it is unit-tested), and `mainWindow.py` the tkinter widgets. The window calls `convertMcf` with an observer on a worker thread; it contains no conversion logic. |
 | `infrastructure/` | Configuration helpers, paths, version/build information, logging, and Windows Explorer integration. |
 | `imageareas.py`, `imageUtils.py`, `imageExtractor.py` | Image-area rendering, shared image helpers, and image extraction. Image rendering remains top-level because it is tightly coupled to page-area traversal. |
 | `colorUtils.py`, `colorFrame.py` | Shared CEWE colour decoding and colour-frame support. |
@@ -262,6 +271,9 @@ commit without making an automatic commit to master. They can be seen in the Git
 interface on the code tab:
 
 <img width="382" height="420" alt="image" src="https://github.com/user-attachments/assets/a512c662-dc21-4ad1-99d2-229c25f71894" />
+
+Downloadable Windows executables use separate `release-v<m.n>-<GitHub-run-number>` tags; see
+[build validation and releases](build_a_compiled_version.md#build-validation-and-releases-in-ci).
 
 Forks and branches run the
 same checks but do not create canonical tags; fetch upstream tags to make their

@@ -71,6 +71,21 @@ class ConversionMessageCounters:
             else:
                 print(f"Invalid expectedLoggingMessageCounts entry ignored: {loggerdef}")
 
+    def countOutsideConfiguration(self, levelName):
+        """Return how many records of one level, such as ``'ERROR'``, concern the album itself.
+
+        Records from the configuration logger are left out.  They describe
+        the machine rather than the album, for example a system font which
+        could not be registered, and occur on most computers.
+        """
+        total = self.root_handler.levelToCountDict.get(levelName, 0)
+        if configlogger.propagate:
+            # Without loggerconfig.yaml (as in the standalone executable) the
+            # configuration logger also reports to root, so root's count
+            # includes its records.  Take them out again.
+            total -= self.config_handler.levelToCountDict.get(levelName, 0)
+        return total
+
     def print_summary(self):
         print("Total message counts, including messages suppressed by logger configuration")
         print(f" cewe2pdf.config: {self.config_handler.messageCountText()}")

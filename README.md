@@ -14,6 +14,22 @@ Python 3.12 is the supported development and test version. Newer Python versions
 
 tags: mcf2pdf, mcf_to_pdf, CEWE Fotobuch als pdf speichern, Fotobuch nach pdf exportieren, cewe Fotobuch pdf, mcf in pdf umwandeln, aus CEW-Fotobuch ein pdf machen, cewe Fotobuch pdf
 
+## Quick start on Windows: no installation, no command line
+
+Download [**cewe2pdf-gui.exe**](https://github.com/Jake-double-one/cewe2pdf/releases/latest/download/cewe2pdf-gui.exe),
+double-click it, choose your photo book and press **Create PDF**. The PDF is written beside
+the album. Python, Cairo and configuration files are not needed; the program finds the
+installed CEWE software and the Windows fonts by itself.
+
+- Deutsch: [Kurzanleitung in drei Schritten](documents/ANLEITUNG.md)
+- The window is German on a German Windows and English otherwise.
+- Windows may warn about an unsigned program on first start: choose **More info**, then **Run anyway**.
+- All downloads, including the command-line `cewe2pdf.exe`, are on the
+  [releases page](https://github.com/Jake-double-one/cewe2pdf/releases/latest).
+
+The rest of this README describes running from source, the configuration files and the
+supported features.
+
 ## Documentation
 
 Start with the installation and usage sections below. The following guides provide
@@ -21,6 +37,7 @@ more detail for users, contributors, and coding assistants.
 
 | What you want to do | Where to look |
 | --- | --- |
+| Just convert an album on Windows | [Quick start](#quick-start-on-windows-no-installation-no-command-line), or the German [Kurzanleitung](documents/ANLEITUNG.md) |
 | Install, configure, and run the converter | [Installation](#install), [configuration](#configuration-files), and [usage](#using-the-program) in this README |
 | Understand supported features and products | [Feature implementations](#feature-implementations) and [acceptable products](#acceptable-products) |
 | Start development or understand the architecture | [Developer guide](documents/DEVELOPER_GUIDE.md) |
@@ -300,8 +317,9 @@ shared operating-system font folders (for example ``C:\\Windows\\Fonts``).
 This is disabled by default because the available fonts differ between
 machines.
 
-**Windows executable exception:** when the executable converts an album from
-the Explorer context menu, automatic mode enables shared system-font discovery
+**Windows executable exception:** when the desktop window converts an album, or
+the console executable converts one from the Explorer context menu, automatic mode
+enables shared system-font discovery
 even if an album or program ``cewe2pdf.ini`` sets ``loadSystemFonts = False``.
 See the [Windows Explorer guide](documents/build_a_compiled_version.md#windows-explorer-installation-and-use).
 This setting is separate from per-user fonts: those are still searched unless
@@ -637,6 +655,21 @@ Run `python cewe2pdf.py --help` for the current arguments. Common options are:
 | `--version` | Show program version and available Git build identification |
 | `--install`, `--uninstall` | Manage the Windows executable's Explorer command; see the [build/integration guide](documents/build_a_compiled_version.md#windows-explorer-installation-and-use) |
 
+### Desktop window
+
+`cewe2pdfGui.py` opens the same window as the downloadable `cewe2pdf-gui.exe`:
+
+```
+python cewe2pdfGui.py
+python cewe2pdfGui.py c:\path\to\my\files\my_nice_fotobook.mcf
+```
+
+It offers double pages, 300 dpi output and page selection, shows a progress bar, and
+explains the result in plain language. It always uses automatic mode, as described for the
+[Windows Explorer command](documents/build_a_compiled_version.md#windows-explorer-installation-and-use),
+and writes `<album>.log` beside the album. An album's `cewe2pdf.ini` is still respected.
+Running it from source needs a Python installation which includes `tkinter`.
+
 ### Selecting pages
 
 `--pages` accepts positive editable content-page numbers, inclusive ranges, and `cover`,
@@ -658,7 +691,9 @@ The [test guide](tests/README.md) owns test execution, fixture approval, compari
 
 ### Standalone executable
 
-The project does not publish executable releases. For a private build, use the
+Tested Windows executables are published automatically on the
+[releases page](https://github.com/Jake-double-one/cewe2pdf/releases/latest); see the
+[quick start](#quick-start-on-windows-no-installation-no-command-line). To build them yourself, use the
 [Windows/Linux build guide](documents/build_a_compiled_version.md).
 It also explains [Windows Explorer installation and use](documents/build_a_compiled_version.md#windows-explorer-installation-and-use).
 Source environment setup remains in [Install](#install).

@@ -98,6 +98,30 @@ jobs:
         if (-not (Test-Path tests\testEmptyPageOne\executable-smoke.pdf)) {
           throw 'The standalone executable did not create executable-smoke.pdf'
         }
+    - name: Smoke-test Windows desktop-window executable
+      # A windowed program cannot print and PowerShell does not wait for it,
+      # so start it explicitly and read the result file which it writes.
+      timeout-minutes: 5
+      shell: pwsh
+      run: |
+        $resultFile = Join-Path $PWD 'gui-smoke-result.txt'
+        $process = Start-Process -FilePath .\dist\cewe2pdf-gui.exe -ArgumentList '--smoke-test', "`"$resultFile`"" -Wait -PassThru
+        if (Test-Path $resultFile) { Get-Content $resultFile }
+        if ($process.ExitCode -ne 0) {
+          throw "cewe2pdf-gui.exe --smoke-test ended with exit code $($process.ExitCode)"
+        }
+        if (-not (Test-Path $resultFile)) {
+          throw 'cewe2pdf-gui.exe did not write its smoke-test result'
+        }
+    - name: Keep the tested executables for the release job
+      uses: actions/upload-artifact@v6
+      with:
+        name: windows-executables
+        path: |
+          dist/cewe2pdf-gui.exe
+          dist/cewe2pdf.exe
+        if-no-files-found: error
+        retention-days: 7
 
   tag_successful_canonical_master:
 
@@ -134,3 +158,38 @@ jobs:
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
         git tag -a "${tag}" -m "Successful cewe2pdf build ${tag}"
         git push origin "${tag}"
+
+  publish_windows_release:
+    # Offer the tested executables for download, so that a user needs neither
+    # Python nor a build environment.  Only the default branch publishes, and
+    # only after both the source tests and the executable smoke tests passed.
+    needs: [python_build, windows_executable]
+    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v6
+    - name: Fetch the tested executables
+      uses: actions/download-artifact@v6
+      with:
+        name: windows-executables
+        path: dist
+    - name: Publish the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        version=$(python3 -c "from infrastructure.programversion import PROGRAM_VERSION; print(PROGRAM_VERSION)")
+        # This tag is separate from the canonical cewe2pdf-v*-build-* tags,
+        # which identify tested source commits and are created only upstream.
+        tag="release-v${version}-${GITHUB_RUN_NUMBER}"
+        # Release text cannot use repository-relative links, so point its
+        # documentation links at this repository and this exact release.
+        sed -e "s|REPOSITORY_URL|${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}|g" \
+          -e "s|RELEASE_TAG|${tag}|g" .github/release_notes.md > release_notes.md
+        gh release create "${tag}" dist/cewe2pdf-gui.exe dist/cewe2pdf.exe \
+          --target "${GITHUB_SHA}" \
+          --title "cewe2pdf ${version} (build ${GITHUB_RUN_NUMBER})" \
+          --notes-file release_notes.md \
+          --latest

@@ -30,3 +30,8 @@ jobs:
         ./dist/cewe2pdf --version
         ./dist/cewe2pdf --outFile tests/testEmptyPageOne/executable-smoke-linux.pdf tests/testEmptyPageOne/test_emptyPageOne.mcf
         test -f tests/testEmptyPageOne/executable-smoke-linux.pdf
+    - name: Smoke-test Linux desktop-window executable
+      # The window needs a display; xvfb provides an invisible one.
+      run: |
+        xvfb-run -a ./dist/cewe2pdf-gui --smoke-test gui-smoke-result.txt
+        cat gui-smoke-result.txt

@@ -46,6 +46,7 @@ class ConversionSetup:
     instead, so it is clear which values are safe to share with all pages.
     """
 
+    cewe_folder: str | None         # CEWE installation folder in use, or None for a reduced-resource conversion.
     key_account_folder: str | None  # Account-specific CEWE data directory when one can be determined.
 
     configuration: configparser.ConfigParser            # Merged current-directory and album INI configuration.
@@ -440,6 +441,7 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
     # order.  The dataclass is intentionally grouped for readability above,
     # and its fields should be freely rearrangeable without changing values.
     return ConversionSetup(
+        cewe_folder=ceweFolder,
         key_account_folder=keyAccountFolder,
         configuration=configuration,
         default_config_section=defaultConfigSection,

@@ -80,11 +80,23 @@ def parseInputPage(fotobook, mcfBaseFolder, backgroundLocations, imageDirectory,
 def processPages(fotobook, mcfBaseFolder, imageDirectory, productStyle, pdf, pageCount,
                  pageNumbers, availableFonts, backgroundLocations,
                  state: ConversionState, context: RenderContext,
-                 pageNumberingInfo, processElements: Callable):
-    """Render the requested album pages, including covers and inside covers."""
+                 pageNumberingInfo, processElements: Callable,
+                 progressCallback: Callable | None = None):
+    """Render the requested album pages, including covers and inside covers.
+
+    ``progressCallback(pagesDone, pageTotal)`` is optional.  It is called
+    after each resolved page record, whether or not that page rendered
+    without error, so a user interface can show how far the run has come.
+    """
 
     outputPageLabels = []
-    for resolvedPage in resolvePages(fotobook, productStyle, pageCount, pageNumbers):
+    resolvedPages = resolvePages(fotobook, productStyle, pageCount, pageNumbers)
+    if progressCallback is not None:
+        # The total is needed before the first page is rendered, so resolve
+        # all pages now.  Without a callback they are still resolved lazily,
+        # exactly as before.
+        resolvedPages = list(resolvedPages)
+    for resolvedPageIndex, resolvedPage in enumerate(resolvedPages):
         try:
             label = _renderResolvedPage(
                 resolvedPage, fotobook, mcfBaseFolder, backgroundLocations,
@@ -96,6 +108,8 @@ def processPages(fotobook, mcfBaseFolder, imageDirectory, productStyle, pdf, pag
         except Exception as pageException:
             logging.exception("Exception")
             logging.error(f'error on page {resolvedPage.source_number}: {pageException.args[0]}')
+        if progressCallback is not None:
+            progressCallback(resolvedPageIndex + 1, len(resolvedPages))
     return outputPageLabels
 
 

@@ -146,3 +146,51 @@ exe = EXE(
     entitlements_file=None,
     icon='assets/cewe2pdf-icon.ico',
 )
+
+
+# The desktop window for people who do not use a command line.  It is a second
+# executable rather than a mode of the first because Windows decides from the
+# executable itself whether to open a console: ``cewe2pdf`` must keep its
+# console for command-line use, while a window with a console behind it would
+# confuse the people it is meant for.  cewe2pdfGui.py imports cewe2pdf.py, so
+# this analysis finds the same converter modules as the one above.
+guiAnalysis = Analysis(
+    ['cewe2pdfGui.py'],
+    pathex=[str(generatedBuildInfoDirectory)],
+    binaries=binaries,
+    # The window shows the program icon in its title bar; see _setWindowIcon.
+    datas=[
+        ('assets/cewe2pdf-icon.ico', 'assets'),
+        ('assets/cewe2pdf-icon.png', 'assets'),
+    ],
+    hiddenimports=hiddenimports,
+    hookspath=[],
+    hooksconfig={},
+    runtime_hooks=[],
+    excludes=['setuptools', 'pkg_resources'],
+    noarchive=False,
+    optimize=0,
+)
+guiPyz = PYZ(guiAnalysis.pure)
+
+guiExe = EXE(
+    guiPyz,
+    guiAnalysis.scripts,
+    guiAnalysis.binaries,
+    guiAnalysis.datas,
+    [],
+    name='cewe2pdf-gui',
+    debug=False,
+    bootloader_ignore_signals=False,
+    strip=False,
+    upx=True,
+    upx_exclude=[],
+    runtime_tmpdir=None,
+    console=False,
+    disable_windowed_traceback=False,
+    argv_emulation=False,
+    target_arch=None,
+    codesign_identity=None,
+    entitlements_file=None,
+    icon='assets/cewe2pdf-icon.ico',
+)

@@ -129,12 +129,20 @@ mcf2rl = reportlab.lib.pagesizes.mm/10 # == 72/254, converts from mcf (unit=0.1m
 
 
 def convertMcf(albumname, keepDoublePages: bool, pageNumbers=None, mcfxTmpDir=None,
-               appDataDir=None, outputFileName=None, automaticWindows=False):
-    """Convert one MCF or MCFX album while preserving the established API."""
+               appDataDir=None, outputFileName=None, automaticWindows=False,
+               resolutionOverride=None, observer=None):
+    """Convert one MCF or MCFX album while preserving the established API.
+
+    The last two arguments serve the desktop window (see the ``gui`` package).
+    ``resolutionOverride`` is an output DPI which replaces the configured
+    image and background resolutions.  ``observer`` is a
+    ``conversionObserver.ConversionObserver`` which receives page progress
+    and a final summary.
+    """
     with AlbumConversionSession(
             albumname, keepDoublePages, pageNumbers, mcfxTmpDir, appDataDir,
             outputFileName, mcf2rl, image_quality, pil_antialias,
-            automaticWindows) as session:
+            automaticWindows, resolutionOverride, observer) as session:
         return session.render(processElements)
 
 

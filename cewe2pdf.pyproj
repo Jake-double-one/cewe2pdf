@@ -26,11 +26,13 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include=".flake8" />
+    <Content Include=".github\release_notes.md" />
     <Content Include=".github\workflows\build_pyinstaller_release.yml" />
     <Content Include=".github\workflows\pythonapp.yml" />
     <Content Include=".gitignore" />
     <Content Include=".pylintrc" />
     <Content Include="additional_fonts.example.txt" />
+    <Content Include="documents\ANLEITUNG.md" />
     <Content Include="documents\build_a_compiled_version.md" />
     <Content Include="documents\CeweEditorTips.md" />
     <Content Include="documents\PROJECT_CONTEXT.md" />
@@ -428,12 +430,14 @@
     <Compile Include="colorFrame.py" />
     <Compile Include="conftest.py" />
     <Compile Include="conversionSetup.py" />
+    <Compile Include="conversionObserver.py" />
     <Compile Include="conversionState.py" />
     <Compile Include="decorations\borders.py" />
     <Compile Include="decorations\corners.py" />
     <Compile Include="decorations\passepartout.py" />
     <Compile Include="decorations\shadows.py" />
     <Compile Include="decorations\__init__.py" />
+    <Compile Include="cewe2pdfGui.py" />
     <Compile Include="cewe2pdf.py" />
     <Compile Include="colorUtils.py" />
     <Compile Include="tests\compare-pdf\compare_pdf\pdf_structure_comparator.py" />
@@ -461,6 +465,10 @@
     <Compile Include="imageUtils.py">
       <SubType>Code</SubType>
     </Compile>
+    <Compile Include="gui\conversionRunner.py" />
+    <Compile Include="gui\guiTexts.py" />
+    <Compile Include="gui\mainWindow.py" />
+    <Compile Include="gui\__init__.py" />
     <Compile Include="indexing\albumindex.py" />
     <Compile Include="indexing\__init__.py" />
     <Compile Include="infrastructure\configUtils.py" />
@@ -531,6 +539,7 @@
     <Compile Include="tests\testTextWrapVAlignBorder\test_textwrapvalignborder.py" />
     <Compile Include="tests\testTransparency\test_transparency.py" />
     <Compile Include="tests\testVersionInfo\test_versionInfo.py" />
+    <Compile Include="tests\testGui\test_gui.py" />
     <Compile Include="tests\testWindowsIntegration\test_windowsIntegration.py" />
     <Compile Include="tests\test_paragraph_font_inheritance.py" />
     <Compile Include="tests\unittest_fotobook\test_simpleBook.py" />
@@ -561,6 +570,7 @@
     <Folder Include="documents\" />
     <Folder Include="documents\history\" />
     <Folder Include="fonts\" />
+    <Folder Include="gui\" />
     <Folder Include="indexing\" />
     <Folder Include="infrastructure\" />
     <Folder Include="tests" />
@@ -700,6 +710,7 @@
     <Folder Include="tests\testUnsupportedChars\" />
     <Folder Include="tests\testUnsupportedChars\previous_result_pdfs\" />
     <Folder Include="tests\testVersionInfo\" />
+    <Folder Include="tests\testGui\" />
     <Folder Include="tests\testWindowsIntegration\" />
     <Folder Include="tests\test_webp_loading\" />
     <Folder Include="tests\unittest_fotobook\" />
