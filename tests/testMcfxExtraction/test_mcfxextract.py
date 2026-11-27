@@ -16,7 +16,9 @@ import subprocess
 
 import pytest
 
-from infrastructure.mcfx_archive import extract_mcfx
+from pathlib import PureWindowsPath
+
+from infrastructure.mcfx_archive import extract_mcfx, read_only_sqlite_uri
 from mcfx import unpackMcfx
 
 
@@ -117,3 +119,25 @@ def test_converter_cache_and_temporary_lifetime_are_preserved(tmp_path):
 
 if __name__ == '__main__':
     raise SystemExit(pytest.main([__file__]))
+
+
+def test_read_only_sqlite_uri_keeps_network_server_out_of_the_authority():
+    """SQLite rejects a server name in the URI authority of a network album."""
+    networkAlbum = PureWindowsPath(r'\\10.10.0.25\Media\Fotobuch\My album.mcfx')
+    localAlbum = PureWindowsPath(r'C:\Users\me\My album.mcfx')
+
+    assert read_only_sqlite_uri(networkAlbum) == (
+        'file:////10.10.0.25/Media/Fotobuch/My%20album.mcfx?mode=ro')
+    assert read_only_sqlite_uri(localAlbum) == (
+        'file:///C:/Users/me/My%20album.mcfx?mode=ro')
+
+
+def test_sqlite_accepts_the_network_form_of_the_uri(tmp_path):
+    """The empty-authority, double-slash path form opens a real database."""
+    archive = make_archive(tmp_path / 'album.mcfx', [('data.mcf', XML, 0)])
+    # On POSIX a path with two leading slashes names the same file, so this
+    # exercises SQLite's parsing of the form used for Windows network paths.
+    uri = 'file:////' + str(archive).lstrip('/') + '?mode=ro'
+
+    with closing(sqlite3.connect(uri, uri=True)) as connection:
+        assert connection.execute('SELECT COUNT(*) FROM Files').fetchone() == (1,)

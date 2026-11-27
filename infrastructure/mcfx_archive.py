@@ -104,6 +104,24 @@ def _write_members(connection, members, document, destination, fallback, reuse_e
     return ExtractionResult(mcf_path, files_written, bytes_written)
 
 
+def read_only_sqlite_uri(source) -> str:
+    """Return the URI with which SQLite opens *source* read-only.
+
+    ``Path.as_uri`` puts the server of a Windows network path such as
+    ``\\\\server\\share\\album.mcfx`` in the URI's authority part:
+    ``file://server/share/album.mcfx``.  SQLite accepts only an empty
+    authority or ``localhost`` there and otherwise fails with "invalid uri
+    authority".  It does accept the server as the start of the path, which
+    is ``file:////server/share/album.mcfx``: an empty authority followed by
+    a path with two leading slashes.  A mapped network drive needs this too,
+    because ``Path.resolve`` turns its drive letter into the network path.
+    """
+    uri = source.as_uri()
+    if not uri.startswith('file:///'):
+        uri = 'file:////' + uri[len('file://'):]
+    return uri + '?mode=ro'
+
+
 def extract_mcfx(source: Path, destination: Path, *, reuse_existing=False):
     """Extract all members without changing cwd, opening the archive read-only.
 
@@ -121,7 +139,7 @@ def extract_mcfx(source: Path, destination: Path, *, reuse_existing=False):
     fallback = source.stat().st_mtime
     # sqlite3's connection context manager does not close the connection.
     # closing() releases handles before callers reopen or clean up files.
-    with closing(sqlite3.connect(source.as_uri() + '?mode=ro', uri=True)) as connection:
+    with closing(sqlite3.connect(read_only_sqlite_uri(source), uri=True)) as connection:
         with connection:
             connection.execute('BEGIN')  # Validate and read BLOBs in one database snapshot.
             members = _archive_members(connection)
