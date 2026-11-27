@@ -139,14 +139,17 @@ builds/smoke-tests both Windows executables. Canonical build tags are created on
 both jobs succeed. Changes to the dependency files or packaging must continue to pass
 both paths.
 
-After both jobs succeed for a push to the repository's default branch, the
-`publish_windows_release` job publishes the two tested executables as a GitHub release
+After both jobs succeed for the repository's default branch, whether the run was started
+by a push or by hand, the `publish_windows_release` job publishes the two tested executables as a GitHub release
 tagged `release-v<m.n>-<GitHub-run-number>` and marks it as the latest release. The
 [quick start](../README.md#quick-start-on-windows-no-installation-no-command-line) and
 the Kurzanleitung link to `releases/latest/download/cewe2pdf-gui.exe`, so they always
 offer the newest tested build. The release text is
-[.github/release_notes.md](../.github/release_notes.md). Branches and manually started
-runs build and test the executables but do not publish them.
+[.github/release_notes.md](../.github/release_notes.md). Runs for other branches build and
+test the executables but do not publish them.
+
+GitHub disables workflows in a new fork. Enable them on the fork's **Actions** tab, then
+start **Python application** with **Run workflow** to publish the first release.
 
 The executables are not code-signed, so Windows SmartScreen warns on first start. The
 user documentation explains how to continue.

@@ -163,8 +163,10 @@ jobs:
     # Offer the tested executables for download, so that a user needs neither
     # Python nor a build environment.  Only the default branch publishes, and
     # only after both the source tests and the executable smoke tests passed.
+    # A run started by hand on the default branch publishes too, which is how
+    # to make the first release after enabling Actions in a fork.
     needs: [python_build, windows_executable]
-    if: ${{ github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    if: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
