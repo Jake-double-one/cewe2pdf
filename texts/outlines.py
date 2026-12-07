@@ -1,5 +1,6 @@
 """CEWE text-outline parsing and ReportLab paragraph support."""
 
+import re
 from dataclasses import dataclass
 import logging
 
@@ -63,8 +64,29 @@ def getTextOutline(text_tag, mcf_to_reportlab):
     return TextOutline(color, width_mcf * mcf_to_reportlab)
 
 
+# The opening <para> tag, any further opening tags such as <font> or <b>, and
+# then the spaces with which the paragraph's own text starts.
+_LEADING_SPACES = re.compile(r'^(<para\b[^>]*>(?:<[^/!][^>]*>)*)( +)')
+
+
+def preserveLeadingSpaces(paragraphText):
+    """Make the spaces which start a paragraph survive ReportLab's parser.
+
+    CEWE stores text as Qt rich text with ``white-space: pre-wrap``, so spaces
+    typed at the start of a line indent it in the editor.  ReportLab discards
+    whitespace at the start of a paragraph; non-breaking spaces are kept and
+    have the same width.  Spaces elsewhere are left alone because they must
+    remain places where a line may wrap.
+    """
+    return _LEADING_SPACES.sub(
+        lambda match: match.group(1) + '&nbsp;' * len(match.group(2)), paragraphText)
+
+
 class TextEffectsParagraph(Paragraph):
     """A ReportLab paragraph which applies CEWE text effects when requested."""
+
+    def __init__(self, text, *args, **kwargs):
+        super().__init__(preserveLeadingSpaces(text), *args, **kwargs)
 
     def breakLines(self, width):
         letter_spacing = getattr(self.style, 'letterSpacing', 0.0)
