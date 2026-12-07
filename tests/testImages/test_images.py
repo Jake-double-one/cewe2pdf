@@ -63,3 +63,24 @@ def test_images():
 
 if __name__ == '__main__':
     buildAndCompareImages(main=True)
+
+
+def test_openSvgImage_usesQtPixelSizeForPhysicalUnits(tmp_path):
+    from imageareas import openSvgImage  # pylint: disable=import-outside-toplevel
+
+    # CEWE's renderer counts 90 pixels per inch, so 2 x 1 inches are 180 x 90
+    # pixels there.  CairoSVG's default of 96 would give 192 x 96.
+    physicalSvg = tmp_path / 'physical.svg'
+    physicalSvg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="2in" height="1in" '
+        'viewBox="0 0 20 10"><rect width="20" height="10" fill="red"/></svg>',
+        encoding='utf-8')
+    assert openSvgImage(str(physicalSvg)).size == (180, 90)
+
+    # A size in pixels does not depend on that setting.
+    pixelSvg = tmp_path / 'pixel.svg'
+    pixelSvg.write_text(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="100">'
+        '<rect width="200" height="100" fill="red"/></svg>',
+        encoding='utf-8')
+    assert openSvgImage(str(pixelSvg)).size == (200, 100)

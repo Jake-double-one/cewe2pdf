@@ -279,3 +279,12 @@ Bring a concrete use case, evidence, and regression coverage when proposing a ch
 Keep superseded investigations in [history](history/README.md), not in the current
 instructions. Avoid treating a local test count, old tool version, or transient CI
 failure as a permanent project invariant.
+
+## SVG pictures sized in physical units
+
+A user's SVG picture whose `width`/`height` are in mm, pt or inches is rasterised with
+90 pixels per inch, not CairoSVG's default of 96. The MCF cutout is in picture pixels, and
+four such SVGs in one reported album each satisfied `cutout scale × CairoSVG width =
+1.067 × area width`, which is 96/90. Rendering at 96 therefore cut off the right and lower
+edges. SVGs sized in px or only by a viewBox are unaffected. See `openSvgImage` in
+`imageareas.py`.

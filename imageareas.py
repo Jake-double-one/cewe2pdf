@@ -24,6 +24,26 @@ from renderContext import RenderContext
 # unusual album flood the log.
 MAXIMUM_LOGGED_AREA_CHARACTERS = 3000
 
+# See openSvgImage.
+SVG_PIXELS_PER_INCH = 90
+
+
+def openSvgImage(imagePath):
+    """Rasterise a user's SVG picture at the pixel size which CEWE assumes.
+
+    The MCF cutout is expressed in the picture's pixels.  An SVG whose size is
+    given in px, or only by a viewBox, has one obvious pixel size.  For a size
+    in mm, pt or inches CEWE's Qt renderer converts with 90 pixels per inch,
+    where CairoSVG's default is 96.  With 96 the picture came out 96/90 too
+    large, so the cutout removed its right and lower edges: four such SVGs in
+    one album each had cutout scale x CairoSVG width = 1.067 x the area width.
+    """
+    with open(imagePath, 'rb') as svgFile:
+        pngData = cairosvg.svg2png(bytestring=svgFile.read(), dpi=SVG_PIXELS_PER_INCH)
+    image = PIL.Image.open(BytesIO(pngData))
+    image.load()
+    return image
+
 
 def _getDecorationOpacity(area):
     """Return an image area's CEWE decoration opacity as a value from 0 to 1."""
@@ -173,10 +193,7 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
         logging.warning(f'Could not find image file {imagePath}; image omitted.')
         return
     if imagePath.lower().endswith('.svg'):
-        with open(imagePath, 'rb') as svgFile:
-            pngData = cairosvg.svg2png(bytestring=svgFile.read())
-        image = PIL.Image.open(BytesIO(pngData))
-        image.load()
+        image = openSvgImage(imagePath)
     else:
         image = PIL.Image.open(imagePath)
 
