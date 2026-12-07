@@ -350,6 +350,44 @@ class CeweInfo():
         return None
 
     @staticmethod
+    def getOtherKeyAccountDataFolders(keyAccountNumber, keyAccountFolder):
+        """Return the account's folders in the hps locations which were not chosen.
+
+        ``getHpsDataFolder`` returns the first location which exists.  A computer
+        on which CEWE has been updated over the years can have account folders in
+        several of them: frames and clipart downloaded by an older editor version
+        stay in ``%PROGRAMDATA%/hps`` after newer versions start to use
+        ``%LOCALAPPDATA%/CEWE/hps``.  *keyAccountFolder* is the folder already in
+        use, or ``None``; it is left out of the result.
+        """
+        hpsLocations = (
+            os.path.expanduser("~/.mcf/hps/"),
+            os.path.expandvars("${LOCALAPPDATA}/CEWE/hps/"),
+            os.path.expandvars("${PROGRAMDATA}/hps/"),
+        )
+        usedFolder = None
+        if keyAccountFolder is not None:
+            usedFolder = os.path.normcase(os.path.abspath(keyAccountFolder))
+        otherFolders = []
+        for hpsLocation in hpsLocations:
+            candidate = os.path.join(hpsLocation, keyAccountNumber)
+            if not os.path.isdir(candidate):
+                continue
+            comparableCandidate = os.path.normcase(os.path.abspath(candidate))
+            if comparableCandidate == usedFolder:
+                continue
+            if candidate not in otherFolders:
+                otherFolders.append(candidate)
+        return tuple(otherFolders)
+
+    @staticmethod
+    def getKeyAccountPassepartoutFolders(keyAccountFolder):
+        return (
+            os.path.join(keyAccountFolder, "addons"),
+            os.path.join(keyAccountFolder, "photofun", "decorations"),
+        )
+
+    @staticmethod
     def getKeyAccountFileName(cewe_folder):
         keyAccountFileName = os.path.join(cewe_folder, "Resources", "config", "keyaccount.xml")
         return keyAccountFileName

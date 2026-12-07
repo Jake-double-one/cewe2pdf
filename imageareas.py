@@ -111,6 +111,7 @@ def _getPassepartoutInfo(imageTag, context, state):
     filename = state.passepartout_files.get(passepartoutId)
     if filename is None:
         logging.warning(f'Could not find passepartout {passepartoutId}; rendering the unframed image.')
+        state.passepartout_not_found_ids.add(passepartoutId)
         return None
     return Passepartout.extractInfoFromXml(filename, passepartoutId)
 

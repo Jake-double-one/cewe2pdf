@@ -96,7 +96,7 @@ pressing **Create PDF**. Dropping an album on the EXE's icon does the same.
 **Remove right-click menu** deletes the entries and leaves the copied EXE in place.
 
 Every conversion from the window uses the automatic mode described below, and reports
-missing CEWE software, missing backgrounds, replaced fonts and rendering errors in plain
+missing CEWE software, missing backgrounds, frames and clipart, replaced fonts and rendering errors in plain
 language instead of expecting the user to read the log. The German
 [Kurzanleitung](ANLEITUNG.md) is the user documentation for the window.
 
@@ -116,7 +116,10 @@ installation from Windows file associations where possible and enables shared
 Windows system-font discovery. This deliberately overrides
 `loadSystemFonts = False` in either INI file. An explicit, valid `cewe_folder`
 still takes precedence over automatic CEWE-folder discovery. Per-user fonts are
-also searched unless `IGNORELOCALFONTS` is set. The resulting PDF and a diagnostic
+also searched unless `IGNORELOCALFONTS` is set. Unless an INI file sets `hpsFolder`,
+automatic mode reads downloaded frames, clipart and backgrounds from the account folder
+in every known HPS location (`%LOCALAPPDATA%/CEWE/hps` and the older `%PROGRAMDATA%/hps`),
+because an updated installation can have content in both. The resulting PDF and a diagnostic
 `<album>.mcf.log` or `<album>.mcfx.log` are written beside the input.
 The log is overwritten each run.
 

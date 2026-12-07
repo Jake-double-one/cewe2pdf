@@ -22,6 +22,9 @@ class ConversionState:
     temporary_files: list[str] = field(default_factory=list)
     background_not_found_paths: set[str] = field(default_factory=set)
     passepartout_files: dict[int, str] | None = None
+    # designElementIds which the album uses but no resource folder supplies.
+    passepartout_not_found_ids: set[int] = field(default_factory=set)
+    clipart_not_found_ids: set[int] = field(default_factory=set)
     missing_font_substitutions: dict[str, str] = field(default_factory=dict)
     noted_font_substitutions: set[str] = field(default_factory=set)
 

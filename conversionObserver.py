@@ -13,7 +13,8 @@ from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
-class ConversionSummary:
+class ConversionSummary:  # pylint: disable=too-many-instance-attributes
+    # A plain record of independent facts; grouping them would only hide them.
     """What one conversion did, described without requiring the log file."""
 
     output_file_name: str | None    # PDF which the conversion wrote, or tried to write.
@@ -26,6 +27,10 @@ class ConversionSummary:
     # Logged ERROR and CRITICAL records about the album itself.  Configuration
     # diagnostics, such as an unusable system font, are not counted.
     error_count: int
+    # Distinct CEWE frames (passepartouts) and clipart which could not be
+    # located.  One missing frame can affect many photographs.
+    missing_passepartout_count: int = 0
+    missing_clipart_count: int = 0
 
 
 class ConversionObserver:

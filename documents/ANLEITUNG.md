@@ -72,6 +72,7 @@ der Eintrag wieder gelöscht.
 | --- | --- |
 | „Das PDF ist noch in einem anderen Programm geöffnet“ | Schließen Sie das PDF (zum Beispiel im Adobe Reader oder im Browser) und klicken Sie erneut auf **PDF erstellen**. |
 | „Die CEWE-Software wurde auf diesem Computer nicht gefunden“ | Das PDF wird trotzdem erstellt, aber Hintergründe, Cliparts und Rahmen von CEWE können fehlen. Wandeln Sie das Fotobuch auf dem Computer um, auf dem die CEWE-Software installiert ist. |
+| „… Rahmen/Masken und … Cliparts wurden auf diesem Computer nicht gefunden“ | CEWE lädt viele Rahmen und Cliparts erst beim Gestalten herunter. Fehlen sie auf diesem Computer, erscheinen Fotos ohne Rahmen oder Ausschnitt und Cliparts fehlen. Wandeln Sie das Fotobuch auf dem Computer und mit dem Windows-Benutzer um, mit dem es gestaltet wurde. Es kann auch helfen, das Fotobuch dort einmal in der CEWE-Software zu öffnen und alle Seiten durchzublättern. |
 | „Diese Schriftart(en) fehlen auf diesem Computer“ | Der Text wurde mit einer anderen Schrift geschrieben und kann etwas anders aussehen. Auf dem Computer, auf dem das Fotobuch gestaltet wurde, tritt das normalerweise nicht auf. |
 | „Das PDF konnte nicht erstellt werden“ bei einem alten Fotobuch | Öffnen Sie das Fotobuch in der aktuellen CEWE-Software, speichern Sie es unter einem neuen Namen und versuchen Sie es mit dieser Kopie erneut. |
 | Etwas anderes | Klicken Sie auf **Protokoll anzeigen**. Die Datei liegt neben dem Fotobuch und endet auf `.log`. Mit ihr können die Entwickler das Problem nachvollziehen. |

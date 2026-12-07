@@ -28,6 +28,7 @@ def processAreaClipartTag(clipartElement, areaHeight, areaRot, areaWidth, pdf, t
     fileName = context.clipart_files.get(clipartID)
     if not fileName:
         logging.warning(f"Could not find clipart {clipartID}; leaving it out.")
+        state.clipart_not_found_ids.add(clipartID)
         return
 
     alpha = 255

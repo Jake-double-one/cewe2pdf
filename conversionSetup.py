@@ -25,7 +25,7 @@ from calendars.layouts import (CalendarLayouts, applyCalendarLayoutSubstitutions
                                loadCalendarLayouts)
 from calendars.schemas import (CalendarSchemas, applyCalendarSchemaSubstitutions,
                                loadCalendarSchemas)
-from clipart.catalog import readClipArtConfigXML
+from clipart.catalog import loadKeyAccountCliparts, readClipArtConfigXML
 from infrastructure.configUtils import (getConfigurationBool, getConfigurationFloat,
                                         getConfigurationInt)
 from conversionState import ConversionState
@@ -273,6 +273,7 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
     configuration = None
     ceweFolder = None
     keyAccountFolder = None
+    otherKeyAccountFolders = tuple()
     backgroundLocations = tuple[str]()
     imageResolution = 150
     backgroundResolution = 150
@@ -354,7 +355,23 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
             keyAccountNumber = CeweInfo.getKeyAccountNumber(ceweFolder, defaultConfigSection)
             CeweInfo.SetEnvironmentVariables(ceweFolder, keyAccountNumber)
             keyAccountFolder = CeweInfo.getKeyAccountDataFolder(keyAccountNumber, defaultConfigSection)
+            if automaticWindows and 'hpsFolder' not in defaultConfigSection:
+                # Nobody is expected to list resource folders by hand in this
+                # mode, so also use what older editor versions downloaded.
+                otherKeyAccountFolders = CeweInfo.getOtherKeyAccountDataFolders(
+                    keyAccountNumber, keyAccountFolder)
+                if keyAccountFolder is None and otherKeyAccountFolders:
+                    keyAccountFolder = otherKeyAccountFolders[0]
+                    otherKeyAccountFolders = otherKeyAccountFolders[1:]
+                    mustsee.info(f'Using key account data folder {keyAccountFolder}')
             backgroundLocations = CeweInfo.getBaseBackgroundLocations(ceweFolder, keyAccountFolder)
+            for otherKeyAccountFolder in otherKeyAccountFolders:
+                mustsee.info(f'Also using key account data folder {otherKeyAccountFolder}')
+                # The CEWE folders are returned again for every account
+                # folder; dict.fromkeys drops them and keeps the search order.
+                backgroundLocations = tuple(dict.fromkeys(
+                    backgroundLocations
+                    + CeweInfo.getBaseBackgroundLocations(ceweFolder, otherKeyAccountFolder)))
         else:
             logging.warning(
                 f"Configured CEWE folder does not exist: {configuredCeweFolder}; "
@@ -389,6 +406,10 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
 
     lineScales = LineScales(defaultConfigSection)
     if ceweFolder and keyAccountFolder is not None:
+        # The index keeps the last file found for an id, so search the
+        # additional folders first: the folder in use then takes precedence.
+        for otherKeyAccountFolder in otherKeyAccountFolders:
+            passepartoutFolders += CeweInfo.getKeyAccountPassepartoutFolders(otherKeyAccountFolder)
         passepartoutFolders += CeweInfo.getCewePassepartoutFolders(ceweFolder, keyAccountFolder)
 
     if productStyle == PdfProductStyle.Calendar:
@@ -416,6 +437,12 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
     # With no CEWE root this returns an empty delivered catalogue; a later
     # clipart lookup then uses its normal "not found" warning.
     clipartPaths = readClipArtConfigXML(ceweFolder, keyAccountFolder, clipartFiles)
+    for otherKeyAccountFolder in otherKeyAccountFolders:
+        otherClipartFiles = {}
+        loadKeyAccountCliparts(otherKeyAccountFolder, otherClipartFiles)
+        for clipartId, clipartFileName in otherClipartFiles.items():
+            # Clipart already known from the folder in use takes precedence.
+            clipartFiles.setdefault(clipartId, clipartFileName)
 
     # An empty title would be less useful than the established filename-based
     # default.  Author deliberately remains empty unless the user supplies it.

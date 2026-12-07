@@ -112,7 +112,9 @@ class AlbumConversionSession:
                 self.setup.cewe_folder is not None if self.setup is not None else None),
             missing_background_count=len(self.state.background_not_found_paths),
             font_substitutions=tuple(sorted(self.state.noted_font_substitutions)),
-            error_count=errorCount)
+            error_count=errorCount,
+            missing_passepartout_count=len(self.state.passepartout_not_found_ids),
+            missing_clipart_count=len(self.state.clipart_not_found_ids))
 
     def _startAutomaticLog(self):
         """Write Explorer-run diagnostics beside the album, if possible."""

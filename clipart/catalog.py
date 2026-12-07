@@ -115,10 +115,24 @@ def readClipArtConfigXML(baseFolder, keyaccountFolder, clipartDict):
         configlogger.error("No downloaded clipart folder found")
         return clipartPathList
 
+    loadKeyAccountCliparts(keyaccountFolder, clipartDict)
+
+    if len(clipartDict) == 0:
+        configlogger.error('No cliparts found')
+
+    return clipartPathList
+
+
+def loadKeyAccountCliparts(keyaccountFolder, clipartDict):
+    """Add the clipart which CEWE downloaded into one account folder to *clipartDict*."""
     # from (at least) 7.3.4 the addon cliparts might be in more than one structure, so ... first the older layout
+    currentClipartCount = len(clipartDict)
     addonclipartxmls = os.path.join(keyaccountFolder, "addons", "*", "cliparts", "v1", "decorations", "*.xml")
     for file in glob.glob(addonclipartxmls):
         loadClipartConfigXML(file, clipartDict)
+
+    numberClipartsLocated = len(clipartDict) - currentClipartCount
+    configlogger.info(f'{numberClipartsLocated} addon clipart xmls found in {keyaccountFolder}')
 
     # then the newer layout
     currentClipartCount = len(clipartDict)
@@ -128,13 +142,8 @@ def readClipArtConfigXML(baseFolder, keyaccountFolder, clipartDict):
     for xmlfile in xmlfiles:
         loadClipartConfigXML(xmlfile, clipartDict)
     numberClipartsLocated = len(clipartDict) - currentClipartCount
-    if numberClipartsLocated > 0:
-        configlogger.info(f'{numberClipartsLocated} local clipart xmls found')
-
-    if len(clipartDict) == 0:
-        configlogger.error('No cliparts found')
-
-    return clipartPathList
+    # Report zero as well: an empty download folder explains missing clipart.
+    configlogger.info(f'{numberClipartsLocated} local clipart xmls found')
 
 
 def loadClipartConfigXML(xmlFileName, clipartDict):

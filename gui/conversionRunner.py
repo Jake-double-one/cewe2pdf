@@ -221,6 +221,11 @@ def describeSummaryNotes(summary: ConversionSummary | None, texts: WindowTexts) 
     if summary.missing_background_count > 0:
         notes.append(texts.get(
             'noteMissingBackgrounds', count=summary.missing_background_count))
+    if summary.missing_passepartout_count > 0 or summary.missing_clipart_count > 0:
+        notes.append(texts.get(
+            'noteMissingDecorations',
+            frames=summary.missing_passepartout_count,
+            cliparts=summary.missing_clipart_count))
     if summary.font_substitutions:
         notes.append(texts.get(
             'noteFontSubstitutions',

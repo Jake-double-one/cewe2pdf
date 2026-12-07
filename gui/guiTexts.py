@@ -51,6 +51,12 @@ TEXTS = {
             'wandeln Sie das Fotobuch auf dem Computer um, auf dem es gestaltet wurde.'),
         'noteMissingBackgrounds': (
             '{count} Hintergrundbild(er) wurde(n) nicht gefunden und fehlen im PDF.'),
+        'noteMissingDecorations': (
+            '{frames} verschiedene Rahmen/Masken und {cliparts} verschiedene Cliparts '
+            'wurden auf diesem Computer nicht gefunden. Fotos erscheinen dann ohne Rahmen '
+            'oder Ausschnitt, Cliparts fehlen. CEWE lädt diese Elemente beim Gestalten '
+            'herunter. Es kann helfen, das Fotobuch einmal in der CEWE-Software auf diesem '
+            'Computer zu öffnen, alle Seiten durchzublättern und es danach erneut umzuwandeln.'),
         'noteFontSubstitutions': (
             'Diese Schriftart(en) fehlen auf diesem Computer und wurden ersetzt: {fonts}. '
             'Der Text kann dadurch etwas anders aussehen als im Fotobuch.'),
@@ -119,6 +125,12 @@ TEXTS = {
             'photo book on the computer where it was designed.'),
         'noteMissingBackgrounds': (
             '{count} background picture(s) could not be found and are missing from the PDF.'),
+        'noteMissingDecorations': (
+            '{frames} different frames/masks and {cliparts} different clip art items were '
+            'not found on this computer. Photos then appear without their frame or cut-out, '
+            'and clip art is missing. CEWE downloads these items while a book is designed. '
+            'It may help to open the photo book once in the CEWE software on this computer, '
+            'leaf through all pages, and then convert it again.'),
         'noteFontSubstitutions': (
             'These font(s) are missing on this computer and were replaced: {fonts}. '
             'Text may therefore look slightly different from the photo book.'),

@@ -19,6 +19,7 @@ from testutils import configureTestImportPaths
 configureTestImportPaths(__file__)
 
 from cewe2pdf import convertMcf
+from ceweInfo import CeweInfo
 from conversionObserver import ConversionObserver, ConversionSummary
 from gui.conversionRunner import (WindowConversionOptions, describeSummaryNotes,
                                   findProblemBeforeConversion, runConversion)
@@ -247,3 +248,33 @@ def test_convertMcf_reportsEveryPageAndASummaryToItsObserver(tmp_path):
 
 if __name__ == '__main__':
     raise SystemExit(pytest.main([__file__, '-q']))
+
+
+def test_describeSummaryNotes_reportsMissingFramesAndClipart():
+    notes = describeSummaryNotes(
+        _summary(missing_passepartout_count=3, missing_clipart_count=7), WindowTexts(GERMAN))
+
+    assert len(notes) == 1
+    assert '3 verschiedene Rahmen' in notes[0]
+    assert '7 verschiedene Cliparts' in notes[0]
+
+
+def test_getOtherKeyAccountDataFolders_findsTheAccountInEveryHpsLocation(tmp_path, monkeypatch):
+    # An updated Windows installation keeps older downloads in PROGRAMDATA
+    # while the current editor uses LOCALAPPDATA.
+    localAppData = tmp_path / 'local'
+    programData = tmp_path / 'programdata'
+    usedFolder = localAppData / 'CEWE' / 'hps' / '1234'
+    olderFolder = programData / 'hps' / '1234'
+    usedFolder.mkdir(parents=True)
+    olderFolder.mkdir(parents=True)
+    (programData / 'hps' / '9999').mkdir()
+    monkeypatch.setenv('LOCALAPPDATA', str(localAppData))
+    monkeypatch.setenv('PROGRAMDATA', str(programData))
+    monkeypatch.setenv('HOME', str(tmp_path / 'home'))
+    monkeypatch.setenv('USERPROFILE', str(tmp_path / 'home'))
+
+    otherFolders = CeweInfo.getOtherKeyAccountDataFolders('1234', str(usedFolder))
+
+    assert [Path(folder) for folder in otherFolders] == [olderFolder]
+    assert len(CeweInfo.getOtherKeyAccountDataFolders('1234', None)) == 2
