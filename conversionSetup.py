@@ -364,6 +364,8 @@ def prepareConversion(albumname, mcfxTmpDir, appDataDir, state: ConversionState,
                     keyAccountFolder = otherKeyAccountFolders[0]
                     otherKeyAccountFolders = otherKeyAccountFolders[1:]
                     mustsee.info(f'Using key account data folder {keyAccountFolder}')
+                for descriptionLine in CeweInfo.describeDownloadedResourceFolders():
+                    mustsee.info(descriptionLine)
             backgroundLocations = CeweInfo.getBaseBackgroundLocations(ceweFolder, keyAccountFolder)
             for otherKeyAccountFolder in otherKeyAccountFolders:
                 mustsee.info(f'Also using key account data folder {otherKeyAccountFolder}')

@@ -381,6 +381,44 @@ class CeweInfo():
         return tuple(otherFolders)
 
     @staticmethod
+    def describeDownloadedResourceFolders():
+        """Return log lines which show where CEWE's downloaded content is.
+
+        Missing frames and clipart are usually explained by where the editor
+        stored its downloads.  The lines name each hps location, its account
+        folders, and how many files each of their subfolders holds, so that a
+        log from someone else's computer answers that without further questions.
+        """
+        hpsLocations = (
+            os.path.expanduser("~/.mcf/hps/"),
+            os.path.expandvars("${LOCALAPPDATA}/CEWE/hps/"),
+            os.path.expandvars("${PROGRAMDATA}/hps/"),
+        )
+        lines = []
+        for hpsLocation in hpsLocations:
+            if not os.path.isdir(hpsLocation):
+                lines.append(f'hps location {hpsLocation}: does not exist')
+                continue
+            lines.append(f'hps location {hpsLocation}:')
+            for accountName in sorted(os.listdir(hpsLocation)):
+                accountFolder = os.path.join(hpsLocation, accountName)
+                if not os.path.isdir(accountFolder):
+                    continue
+                for dirpath, dirnames, filenames in os.walk(accountFolder):
+                    relativeFolder = os.path.relpath(dirpath, hpsLocation)
+                    depth = relativeFolder.count(os.sep)
+                    if depth >= 2:
+                        # Summarise deeper levels in one number per folder.
+                        fileCount = sum(len(files) for _, _, files in os.walk(dirpath))
+                        lines.append(
+                            f'  {relativeFolder}: {len(dirnames)} folders, {fileCount} files in total')
+                        dirnames.clear()
+                    else:
+                        lines.append(
+                            f'  {relativeFolder}: {len(dirnames)} folders, {len(filenames)} files')
+        return lines
+
+    @staticmethod
     def getKeyAccountPassepartoutFolders(keyAccountFolder):
         return (
             os.path.join(keyAccountFolder, "addons"),

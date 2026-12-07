@@ -278,3 +278,21 @@ def test_getOtherKeyAccountDataFolders_findsTheAccountInEveryHpsLocation(tmp_pat
 
     assert [Path(folder) for folder in otherFolders] == [olderFolder]
     assert len(CeweInfo.getOtherKeyAccountDataFolders('1234', None)) == 2
+
+
+def test_describeDownloadedResourceFolders_summarisesEachAccountFolder(tmp_path, monkeypatch):
+    localAppData = tmp_path / 'local'
+    decorationFolder = localAppData / 'CEWE' / 'hps' / '1234' / 'photofun' / 'decorations' / '55'
+    decorationFolder.mkdir(parents=True)
+    (decorationFolder / 'frame.xml').write_text('<decorations/>', encoding='utf-8')
+    monkeypatch.setenv('LOCALAPPDATA', str(localAppData))
+    monkeypatch.setenv('PROGRAMDATA', str(tmp_path / 'absent'))
+    monkeypatch.setenv('HOME', str(tmp_path / 'home'))
+    monkeypatch.setenv('USERPROFILE', str(tmp_path / 'home'))
+
+    lines = CeweInfo.describeDownloadedResourceFolders()
+
+    assert any(line.endswith('does not exist') for line in lines)
+    decorationLines = [line for line in lines if 'decorations' in line]
+    assert len(decorationLines) == 1
+    assert decorationLines[0].endswith('1 folders, 1 files in total')
