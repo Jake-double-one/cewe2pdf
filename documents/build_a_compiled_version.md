@@ -117,9 +117,10 @@ Windows system-font discovery. This deliberately overrides
 `loadSystemFonts = False` in either INI file. An explicit, valid `cewe_folder`
 still takes precedence over automatic CEWE-folder discovery. Per-user fonts are
 also searched unless `IGNORELOCALFONTS` is set. Unless an INI file sets `hpsFolder`,
-automatic mode reads downloaded frames, clipart and backgrounds from the account folder
-in every known HPS location (`%LOCALAPPDATA%/CEWE/hps` and the older `%PROGRAMDATA%/hps`),
-because an updated installation can have content in both. The resulting PDF and a diagnostic
+automatic mode reads downloaded frames, clipart and backgrounds from every account folder
+in every known HPS location (`%LOCALAPPDATA%/CEWE/hps` and the older `%PROGRAMDATA%/hps`).
+An updated installation can have content in both, and the editor does not always store
+downloads under the account number in its `keyaccount.xml`. The resulting PDF and a diagnostic
 `<album>.mcf.log` or `<album>.mcfx.log` are written beside the input.
 The log is overwritten each run.
 

@@ -266,9 +266,12 @@ def test_getOtherKeyAccountDataFolders_findsTheAccountInEveryHpsLocation(tmp_pat
     programData = tmp_path / 'programdata'
     usedFolder = localAppData / 'CEWE' / 'hps' / '1234'
     olderFolder = programData / 'hps' / '1234'
-    usedFolder.mkdir(parents=True)
-    olderFolder.mkdir(parents=True)
-    (programData / 'hps' / '9999').mkdir()
+    otherAccountFolder = localAppData / 'CEWE' / 'hps' / '77'
+    (usedFolder / 'photofun').mkdir(parents=True)
+    (olderFolder / 'addons').mkdir(parents=True)
+    (otherAccountFolder / 'photofun').mkdir(parents=True)
+    # Not an account folder: it has no downloaded content folders.
+    (localAppData / 'CEWE' / 'hps' / 'projectBackups').mkdir()
     monkeypatch.setenv('LOCALAPPDATA', str(localAppData))
     monkeypatch.setenv('PROGRAMDATA', str(programData))
     monkeypatch.setenv('HOME', str(tmp_path / 'home'))
@@ -276,8 +279,9 @@ def test_getOtherKeyAccountDataFolders_findsTheAccountInEveryHpsLocation(tmp_pat
 
     otherFolders = CeweInfo.getOtherKeyAccountDataFolders('1234', str(usedFolder))
 
-    assert [Path(folder) for folder in otherFolders] == [olderFolder]
-    assert len(CeweInfo.getOtherKeyAccountDataFolders('1234', None)) == 2
+    # The same account number comes first, then other accounts.
+    assert [Path(folder) for folder in otherFolders] == [olderFolder, otherAccountFolder]
+    assert len(CeweInfo.getOtherKeyAccountDataFolders('1234', None)) == 3
 
 
 def test_describeDownloadedResourceFolders_summarisesEachAccountFolder(tmp_path, monkeypatch):

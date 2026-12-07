@@ -351,14 +351,20 @@ class CeweInfo():
 
     @staticmethod
     def getOtherKeyAccountDataFolders(keyAccountNumber, keyAccountFolder):
-        """Return the account's folders in the hps locations which were not chosen.
+        """Return the other account folders which hold downloaded CEWE content.
 
-        ``getHpsDataFolder`` returns the first location which exists.  A computer
-        on which CEWE has been updated over the years can have account folders in
-        several of them: frames and clipart downloaded by an older editor version
-        stay in ``%PROGRAMDATA%/hps`` after newer versions start to use
-        ``%LOCALAPPDATA%/CEWE/hps``.  *keyAccountFolder* is the folder already in
-        use, or ``None``; it is left out of the result.
+        ``getHpsDataFolder`` returns the first location which exists, and the
+        account number comes from the installed editor's keyaccount.xml.  Real
+        computers are less tidy.  Frames and clipart downloaded by an older
+        editor version stay in ``%PROGRAMDATA%/hps`` after newer versions start
+        to use ``%LOCALAPPDATA%/CEWE/hps``.  The editor has also been seen to
+        keep all its downloads under a different account number (1320) from
+        the one in keyaccount.xml (24441), whose own folder stayed empty.
+
+        So every folder beside the account folders which has a ``photofun`` or
+        ``addons`` subfolder is returned, those named *keyAccountNumber* first.
+        *keyAccountFolder* is the folder already in use, or ``None``; it is left
+        out of the result.
         """
         hpsLocations = (
             os.path.expanduser("~/.mcf/hps/"),
@@ -368,17 +374,27 @@ class CeweInfo():
         usedFolder = None
         if keyAccountFolder is not None:
             usedFolder = os.path.normcase(os.path.abspath(keyAccountFolder))
-        otherFolders = []
+        sameAccountFolders = []
+        otherAccountFolders = []
         for hpsLocation in hpsLocations:
-            candidate = os.path.join(hpsLocation, keyAccountNumber)
-            if not os.path.isdir(candidate):
+            if not os.path.isdir(hpsLocation):
                 continue
-            comparableCandidate = os.path.normcase(os.path.abspath(candidate))
-            if comparableCandidate == usedFolder:
-                continue
-            if candidate not in otherFolders:
-                otherFolders.append(candidate)
-        return tuple(otherFolders)
+            for accountName in sorted(os.listdir(hpsLocation)):
+                candidate = os.path.join(hpsLocation, accountName)
+                hasDownloadFolders = (
+                    os.path.isdir(os.path.join(candidate, 'photofun'))
+                    or os.path.isdir(os.path.join(candidate, 'addons')))
+                if not hasDownloadFolders:
+                    continue
+                comparableCandidate = os.path.normcase(os.path.abspath(candidate))
+                if comparableCandidate == usedFolder:
+                    continue
+                if accountName == keyAccountNumber:
+                    sameAccountFolders.append(candidate)
+                else:
+                    otherAccountFolders.append(candidate)
+        # dict.fromkeys drops a folder reached through two spellings of one location.
+        return tuple(dict.fromkeys(sameAccountFolders + otherAccountFolders))
 
     @staticmethod
     def describeDownloadedResourceFolders():
