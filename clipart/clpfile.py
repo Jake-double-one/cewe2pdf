@@ -9,6 +9,7 @@ import re
 import cairosvg
 import PIL
 from PIL import Image
+import PIL.ImageChops
 # from PIL import ImageOps
 # from PIL.ExifTags import TAGS
 
@@ -171,8 +172,13 @@ class ClpFile():
             alphaChannel = alphaChannel.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
 
         # apply it the input photo. They must have the same dimensions. But that is ensured by rasterSvgData
-        if (photo.mode != "RGB") or (photo.mode != "RGBA"):
-            photo = photo.convert("RGBA")
+        photo = photo.convert("RGBA")
+        # A picture which is already transparent, such as a cut-out PNG or an
+        # SVG, must stay transparent there.  Replacing its alpha by the mask
+        # would reveal the colour stored under its transparent pixels, which
+        # is usually black.  An opaque photograph has alpha 255 everywhere, so
+        # multiplying leaves exactly the mask.
+        alphaChannel = PIL.ImageChops.multiply(photo.getchannel("A"), alphaChannel)
         photo.putalpha(alphaChannel)
 
         return photo

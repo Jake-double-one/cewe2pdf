@@ -84,3 +84,29 @@ def test_openSvgImage_usesQtPixelSizeForPhysicalUnits(tmp_path):
         '<rect width="200" height="100" fill="red"/></svg>',
         encoding='utf-8')
     assert openSvgImage(str(pixelSvg)).size == (200, 100)
+
+
+def test_applyAsAlphaMaskToFoto_keepsAPicturesOwnTransparency():
+    from PIL import Image  # pylint: disable=import-outside-toplevel
+    from clipart.clpfile import ClpFile  # pylint: disable=import-outside-toplevel
+
+    # A mask which shows the left half of the picture.
+    mask = ClpFile("")
+    mask.svgData = (
+        b'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20">'
+        b'<rect width="20" height="20" fill="black"/></svg>')
+    # The picture's upper half is transparent; its hidden colour is black.
+    picture = Image.new('RGBA', (40, 20), (0, 0, 0, 0))
+    picture.paste((200, 150, 100, 255), (0, 10, 40, 20))
+
+    masked = mask.applyAsAlphaMaskToFoto(picture)
+
+    assert masked.getpixel((5, 15)) == (200, 150, 100, 255)    # shown by both
+    assert masked.getpixel((5, 5))[3] == 0     # transparent in the picture
+    assert masked.getpixel((35, 15))[3] == 0   # hidden by the mask
+
+    # An opaque photograph receives exactly the mask, as before.
+    photograph = Image.new('RGB', (40, 20), (200, 150, 100))
+    maskedPhotograph = mask.applyAsAlphaMaskToFoto(photograph)
+    assert maskedPhotograph.getpixel((5, 5))[3] == 255
+    assert maskedPhotograph.getpixel((35, 5))[3] == 0
