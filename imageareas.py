@@ -10,6 +10,7 @@ from math import sqrt
 import PIL
 from reportlab.lib.utils import ImageReader
 import cairosvg
+from lxml import etree
 from clipart.catalog import getClipConfig, loadClipart
 from clipart.areas import hasEnabledShadow, insertClipartFile
 from conversionState import ConversionState
@@ -18,6 +19,10 @@ from decorations.passepartout import Passepartout
 from imageUtils import autorot, getMapUrlFromExif
 from infrastructure.configUtils import getConfigurationBool
 from renderContext import RenderContext
+
+# Enough for an image area with its cutout and decorations, without letting an
+# unusual album flood the log.
+MAXIMUM_LOGGED_AREA_CHARACTERS = 3000
 
 
 def _getDecorationOpacity(area):
@@ -174,6 +179,15 @@ def processAreaImageTag(imageTag, area, areaHeight, areaRot, areaWidth, imageDir
         image.load()
     else:
         image = PIL.Image.open(imagePath)
+
+    if image.mode in ('RGBA', 'LA', 'PA') or 'transparency' in image.info:
+        # Transparent pictures are placed like photographs, but a wrong crop
+        # is far more visible on them.  The complete area description lets a
+        # log from someone else's album show how CEWE positioned the picture.
+        areaDescription = etree.tostring(area, encoding='unicode')
+        logging.info(
+            f'Transparent image {imageFileName}: mode {image.mode}, size {image.size}, '
+            f'area {areaDescription[:MAXIMUM_LOGGED_AREA_CHARACTERS]}')
 
     geoLinkUrl = (getMapUrlFromExif(image, context.geo_link_url_template)
                   if context.geo_links_enabled else None)
